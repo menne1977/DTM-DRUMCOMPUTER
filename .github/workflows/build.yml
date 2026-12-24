@@ -1,0 +1,62 @@
+name: Bauen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bauen:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows }
+          - { os: macos-15, name: Mac }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: WebView2 holen
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Register-PackageSource -Provider NuGet -Name nugetRepository -Location https://www.nuget.org/api/v2 -Force
+          Install-Package Microsoft.Web.WebView2 -Scope CurrentUser -RequiredVersion 1.0.1901.177 -Source nugetRepository -Force
+      - name: Bauen (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          cmake -B build -A x64
+          cmake --build build --config Release --target DTMDrumcomputer_VST3 -j 4
+          P="build/DTMDrumcomputer_artefacts/Release/VST3/DTM Drumcomputer.vst3"
+          mkdir -p "$P/Contents/Resources" && cp -r kits "$P/Contents/Resources/"
+          mkdir -p paket && cp -r "$P" LIZENZEN.txt README.md paket/
+      - name: Bauen (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          cmake -B build -G Xcode
+          cmake --build build --config Release --target DTMDrumcomputer_VST3 DTMDrumcomputer_AU -j 4
+          mkdir -p paket && A=build/DTMDrumcomputer_artefacts/Release
+          cp -R "$A/VST3/DTM Drumcomputer.vst3" "$A/AU/DTM Drumcomputer.component" LIZENZEN.txt README.md paket/
+          test -d "paket/DTM Drumcomputer.vst3/Contents/Resources/kits/metal"
+          lipo -archs "paket/DTM Drumcomputer.vst3/Contents/MacOS/DTM Drumcomputer"
+      - name: Prüfen mit pluginval
+        shell: bash
+        run: |
+          curl -sSL -o pv.zip "https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_${{ runner.os == 'Windows' && 'Windows' || 'macOS' }}.zip" && unzip -q pv.zip
+          B=${{ runner.os == 'Windows' && './pluginval.exe' || './pluginval.app/Contents/MacOS/pluginval' }}
+          "$B" --strictness-level 5 --skip-gui-tests --validate-in-process --validate "paket/DTM Drumcomputer.vst3"
+      - name: Packen
+        shell: bash
+        run: cd paket && ${{ runner.os == 'Windows' && '7z a -tzip -mx1' || 'zip -qry' }} "../DTM-Drumcomputer-VST3-${{ matrix.name }}.zip" .
+      - uses: actions/upload-artifact@v4
+        with: { name: "DTM-Drumcomputer-VST3-${{ matrix.name }}", path: "DTM-Drumcomputer-VST3-${{ matrix.name }}.zip", compression-level: 0 }
+  release:
+    needs: bauen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh release create "v2.0.0-${{ github.run_number }}" *.zip --target "${{ github.sha }}" --title "DTM Drumcomputer 2.0.0 (Bau ${{ github.run_number }})" --notes "VST3 für Windows und Mac, dazu AU für Mac. Installation: siehe README."

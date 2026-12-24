@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DTM Drumcomputer</title>
+<meta name="claude:search" content="Drumcomputer mit echten, aufgenommenen Schlagzeug-Sounds: Rhythmen im Step-Raster bauen, fertige Grooves von Rock bis Blastbeat laden, eigene Drum-Kits (ZIP, SFZ, Hydrogen, WAV) und MIDI-Grooves importieren, automatische Fills, Mixer mit Hall und Kompressor, Song-Ablauf, Export als WAV und MIDI. Zum Gitarre-&#220;ben. Drum machine, step sequencer, groovebox. Dunkelroter Look mit spielbarem Schlagzeug von oben.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#3d0a14;--deep:#24060c;--well:#17040a;--line:#6d2431;--ink:#f8efdf;--soft:#d9b9ae;--hit:#ff6a3d;--key:#5b1b27;--key2:#74303a;--brass:#e2b65a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Saira,"Arial Narrow",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h2{font:800 26px/1.05 Saira,sans-serif}h3{font:700 19px/1.1 Saira,sans-serif}
+button,select,input[type=text],input[type=number],.file{font:700 16px/1 Saira,sans-serif;color:var(--ink);background:var(--key);border:0;border-radius:7px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover,.file:hover{background:var(--key2)}button:active{transform:translateY(1px)}
+button.on,button[aria-pressed=true]{background:var(--ink);color:#3d0a14}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+input[type=range]{accent-color:var(--hit);width:100%;height:30px;margin:0;cursor:pointer}
+input[type=text],input[type=number]{background:var(--well);cursor:text}
+.wrap{max-width:1400px;margin:auto;padding:0 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{position:sticky;top:0;z-index:9;background:var(--deep);box-shadow:0 3px 0 var(--well)}
+header .wrap{display:flex;align-items:center;gap:10px 16px;padding-block:10px;flex-wrap:wrap}
+h1{font:800 32px/1 Saira,sans-serif;margin-right:auto}
+#play{background:var(--hit);color:#24060c;font-size:20px;font-weight:800;min-width:112px;height:52px}#play.on{background:var(--ink)}
+#rec.on{background:#ff2f2f;color:#fff}
+.bpm{display:flex;align-items:center;gap:4px}.bpm input{width:84px;height:52px;text-align:center;font:800 32px/1 Saira;padding:0;appearance:textfield}
+.bpm input::-webkit-inner-spin-button{display:none}
+#meter{width:100%;height:4px;background:var(--well);overflow:hidden}#meter i{display:block;height:100%;background:var(--hit);transform-origin:0 0;transform:scaleX(0)}
+@media(max-width:700px){h1{order:-2;flex:1 0 60%;font-size:24px}#rec{order:-1}#play{min-width:84px;flex:1}.bpm input{width:62px;font-size:28px}header button{padding:0 11px}header .wrap{gap:8px}#tap,#fillnow{flex:1}}
+</style>
+<header><div class="wrap">
+<h1>DTM Drumcomputer</h1>
+<button id="play">Start</button>
+<div class="bpm"><button id="bm" aria-label="Langsamer">&#8722;</button><input id="bpm" type="number" min="30" max="320" aria-label="Tempo in Schl&#228;gen pro Minute"><button id="bp" aria-label="Schneller">+</button></div>
+<button id="tap">Tap</button><button id="gosearch">Suche</button><button id="sync" hidden title="Start, Stopp und Tempo kommen aus der DAW">DAW-Sync</button><button id="fillnow">Fill</button><button id="rec" aria-pressed="false">Aufnahme</button>
+</div><div id="meter"><i></i></div></header>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;padding-block:20px 26px;align-items:stretch}
+#kit{width:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#kit g[data-p]{cursor:pointer}#kit text{font:700 15px Saira;fill:#2a0a10;text-anchor:middle;pointer-events:none}#kit text.l{fill:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:16px;padding:0 12px}
+.side{display:flex;flex-direction:column;gap:14px}
+#styles{background:var(--deep);border-radius:10px;padding:6px;overflow-y:auto;flex:1 1 210px;height:210px;display:grid;gap:3px;align-content:start}
+#styles button{display:flex;justify-content:space-between;align-items:center;background:none;text-align:left;min-height:44px;padding:0 12px;font-size:18px}
+#styles button:hover{background:var(--key)}#styles button.on{background:var(--ink)}#styles span{font-weight:500;opacity:.8}
+#status{min-height:24px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:10px}}
+</style>
+<main><div class="wrap top">
+<div><svg id="kit" viewBox="0 0 800 480" role="group" aria-label="Schlagzeug zum Anspielen"></svg><p id="status" class="muted" role="status"></p></div>
+<div class="side"><h2>Rhythmus w&#228;hlen</h2><div class="chips" id="cats"></div><div id="styles"></div>
+<h2>Drum-Sound</h2><div class="chips" id="sounds"></div></div>
+</div>
+
+<style>
+#online{padding-block:4px 26px}#online .wrap{display:grid;gap:12px}#online input[type=number]{width:84px}#oq{flex:1 1 220px}
+#olist{display:grid;gap:4px}.or{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;background:var(--deep);border-radius:8px;padding:6px 6px 6px 12px}.or small{display:block;font-size:14px;color:var(--soft)}.or label input{width:66px!important}
+@media(max-width:700px){.or{grid-template-columns:repeat(4,auto);justify-content:start}.or>span{grid-column:1/-1}}
+</style>
+<section id="online"><div class="wrap"><h2>Rhythmen suchen</h2>
+<div id="ostart"><p>1.150 echte Schlagzeuger-Grooves und Fills aus Googles Groove MIDI Dataset. Einmal laden (3 MB), danach auch ohne Internet.</p><div class="row" style="margin-top:12px"><button id="oload" class="on">Sammlung laden</button><label class="file">Heruntergeladene ZIP &#246;ffnen<input type="file" id="ofile" accept=".zip"></label></div>
+<p id="ohand" hidden style="margin-top:10px"><a href="https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip" target="_blank" rel="noopener">Sammlung von Google herunterladen</a></p></div>
+<div id="ofind" hidden><div class="row"><input type="text" id="oq" placeholder="Suchen, z. B. rock oder 120" aria-label="Suchen"><select id="ost" aria-label="Stil"><option value="">Alle Stile</option></select><select id="oty" aria-label="Art"><option value="">Grooves und Fills</option><option value="beat">Nur Grooves</option><option value="fill">Nur Fills</option></select><label>BPM <input type="number" id="omin" placeholder="von" aria-label="Tempo von"></label><input type="number" id="omax" placeholder="bis" aria-label="Tempo bis"></div>
+<div class="row" style="margin:10px 0"><button id="oprev">Zur&#252;ck</button><button id="onext">Weiter</button><span id="ocount" class="muted"></span><button id="odel" style="margin-left:auto">Sammlung l&#246;schen</button></div></div>
+<p id="omsg" role="status"></p><div id="olist"></div>
+<div class="row"><input type="text" id="ourl" placeholder="Link zu MIDI, ZIP oder Kit (https://&#8230;)" aria-label="Link" style="flex:1 1 240px"><button id="ourlgo">Link laden</button></div>
+</div></section>
+
+<style>
+.seq{background:var(--deep);padding-block:22px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px;align-items:center}
+#pats button{width:44px;padding:0}#pats button.has:not(.on){box-shadow:inset 0 -4px 0 var(--hit)}#pats button.live{outline:2px solid var(--hit)}
+#tools button{padding:0 12px}
+.gridbox{overflow-x:auto;background:var(--well);border-radius:10px;padding:8px}
+#grid{display:grid;gap:3px;min-width:max-content;width:100%}
+.gr{display:grid;gap:3px;align-items:center}
+.gr>.nm{position:sticky;left:-8px;z-index:2;background:var(--well);color:var(--ink);text-align:left;padding:0 6px;min-height:36px;font-size:16px;white-space:nowrap;border-radius:0}
+.gridbox{--nm:104px}@media(max-width:700px){.gridbox{--nm:88px}}
+.gr .st{background:#48131e}.gr .st.b{background:#6b2632}
+.st{position:relative;min-height:36px;height:36px;padding:0;border-radius:4px;background:#48131e;overflow:hidden}
+.st.b{background:#6b2632}.st:hover{background:var(--key2)}
+.st i{position:absolute;inset:auto 0 0;height:calc(var(--v)*1%);background:var(--hit);pointer-events:none}
+.st.acc i{background:#fff3dc}.st b{position:absolute;inset:0;display:grid;place-items:center;color:#24060c;font-size:15px;pointer-events:none}
+.st.now{box-shadow:inset 0 0 0 2px var(--ink)}
+.hd span{height:20px;text-align:center;font-size:14px;color:var(--soft);line-height:20px;border-radius:3px}.hd span.now{background:var(--ink);color:#24060c}
+</style>
+<section class="seq"><div class="wrap">
+<div class="bar"><h2>Muster</h2><div class="row" id="pats"></div>
+<div class="row"><select id="sig" aria-label="Taktart"></select><select id="bars" aria-label="L&#228;nge"><option value="1">1 Takt<option value="2">2 Takte<option value="4">4 Takte</select></div>
+<div class="row" id="bartabs"></div></div>
+<div class="bar"><div class="row" id="tools"></div>
+<div class="row"><button id="undo">Zur&#252;ck</button><button id="redo">Vor</button><button id="copy">Kopieren</button><button id="paste">Einf&#252;gen</button><button id="vary">Variieren</button><button id="tpl">Als Vorlage merken</button><button id="used">Nur benutzte Zeilen</button><button id="clear">Leeren</button></div></div>
+<div class="gridbox"><div id="grid"></div></div>
+</div></section>
+
+<style>
+.mix{padding-block:24px}.strips{display:flex;gap:4px;overflow-x:auto;padding:10px 0 12px}
+.strip{flex:1 0 62px;background:var(--deep);border-radius:8px;padding:8px 4px;display:grid;justify-items:center;gap:6px}
+.strip.sel{background:var(--key)}
+.strip .n{background:none;padding:0;min-height:36px;width:100%;font-size:15px;line-height:1.05}.strip output{font-size:14px;color:var(--soft)}
+.strip input{writing-mode:vertical-lr;direction:rtl;width:32px;height:130px}
+.ms{display:flex;gap:3px;width:100%}.ms button{flex:1;padding:0;min-height:36px;font-size:15px}.ms .m.on{background:var(--hit)}.ms .s.on{background:var(--brass)}
+.knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 24px}
+.k{display:grid;grid-template-columns:1fr auto;font-size:17px}.k input{grid-column:1/-1}.k output{color:var(--soft)}
+#detail{background:var(--key);border-radius:10px;padding:16px;display:grid;gap:14px}
+#detail button,#detail .file{background:var(--bg)}.file{display:inline-flex;align-items:center}.file input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within{outline:3px solid var(--brass)}
+</style>
+<section class="mix"><div class="wrap"><h2>Mischpult</h2><div class="strips" id="strips"></div><div id="detail"></div><h2 style="margin:26px 0 12px">Gef&#252;hl und Gesamtklang</h2><div class="knobs" id="master"></div></div></section>
+
+<style>
+.more{background:var(--deep);padding-block:26px 34px}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 36px}
+.cols>div{display:grid;gap:12px;align-content:start}
+#song{display:grid;gap:4px}#song div{display:flex;gap:6px;align-items:center;background:var(--key);border-radius:7px;padding-left:12px}#song b{flex:1}#song .live{box-shadow:inset 5px 0 0 var(--hit)}
+#song button{background:none;padding:0;width:44px}
+label.sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}label.sw input{width:22px;height:22px;flex:none;accent-color:var(--hit)}
+.f{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.f input[type=number]{width:88px}
+#projs{display:grid;gap:4px}#projs div{display:flex;gap:4px}#projs div button:first-child{flex:1;text-align:left}
+details summary{cursor:pointer;min-height:44px;line-height:44px}a{color:var(--ink)}
+@media(max-width:980px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+#ext{padding-block:4px 28px}#ext .wrap{display:grid;gap:12px}#userkits{display:grid;gap:4px}#userkits div{display:flex;gap:12px;align-items:center;background:var(--key);border-radius:7px;padding-left:12px}#userkits b{flex:1}#userkits button{background:none}
+#draft{background:var(--key);border-radius:10px;padding:16px;display:grid;gap:12px}#draft button:not(.on),#draft select{background:var(--bg)}
+.drs{display:grid;gap:6px;max-height:460px;overflow-y:auto}.dr{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1fr) minmax(0,1.2fr);gap:6px;align-items:center}.dr span{overflow-wrap:anywhere}
+@media(max-width:700px){.dr{grid-template-columns:minmax(0,1fr) auto;padding-bottom:10px;border-bottom:1px solid var(--line)}.dr select{grid-column:1/-1}}
+</style>
+<section id="ext"><div class="wrap"><h2>Erweiterungen</h2><p>Drum-Kits und Grooves aus anderen Programmen laden: ZIP, SFZ, Hydrogen-Kits, WAV, AIFF, FLAC und MIDI. Am Rechner auch einfach ins Fenster ziehen.</p>
+<div class="row"><label class="file">Kit oder MIDI &#246;ffnen<input type="file" id="extf" multiple></label><label class="file">Ganzen Ordner &#246;ffnen<input type="file" id="extd" webkitdirectory></label></div>
+<p class="muted">Superior Drummer, EZdrummer, Addictive Drums und Kontakt verschl&#252;sseln ihre Sounds, die gehen nicht. Ihre Rhythmen als MIDI gehen.</p>
+<p id="extmsg" role="status"></p><div id="draft" hidden></div><div id="userkits"></div></div></section>
+<section class="more"><div class="wrap cols">
+<div><h2>Song-Ablauf</h2><label class="sw"><input type="checkbox" id="songmode">Song abspielen statt nur das Muster</label><div id="song"></div><div class="row"><button id="songadd">Aktuelles Muster anh&#228;ngen</button><button id="songclr">Ablauf leeren</button></div></div>
+<div><h2>Zum Gitarre-&#220;ben</h2>
+<label class="f">Automatischer Fill<select id="fillev"><option value="0">aus<option value="2">alle 2 Takte<option value="4">alle 4 Takte<option value="8">alle 8 Takte<option value="16">alle 16 Takte</select></label>
+<label class="f">Fill-Art<select id="filltype"><option value="mix">gemischt<option value="tom">Toms abw&#228;rts<option value="wirbel">Snare-Wirbel<option value="dbl">Doublebass<option value="kurz">kurz<option value="drei">Dreier-Gruppen</select></label>
+<label class="sw"><input type="checkbox" id="count">1 Takt einz&#228;hlen</label><label class="sw"><input type="checkbox" id="click">Metronom-Klick mitlaufen lassen</label>
+<label class="sw"><input type="checkbox" id="trOn">Tempo-Trainer: langsam schneller werden</label>
+<div class="row" id="trbox"><label>+ <input type="number" id="trAdd" min="1" max="20" style="width:66px"> BPM</label><label>alle <input type="number" id="trBars" min="1" max="64" style="width:66px"> Takte</label><label>bis <input type="number" id="trMax" min="40" max="320" style="width:76px"></label></div></div>
+<div><h2>Projekte</h2><div class="row"><input type="text" id="pname" placeholder="Name" maxlength="40" aria-label="Projektname" style="flex:1"><button id="psave">Speichern</button></div><div id="projs"></div><div class="row"><button id="pexp">Als Datei sichern</button><label class="file">Datei &#246;ffnen<input type="file" id="pimp" accept=".json,application/json"></label></div></div>
+<div><h2>Export</h2><label class="f">Wiederholungen des Musters<input type="number" id="loops" min="1" max="64" value="4"></label><p class="muted">Bei &#8222;Song abspielen&#8220; wird der ganze Song einmal exportiert.</p><div class="row" id="expbtns"><button id="xwav">WAV, 24 Bit</button><button id="xmidi">MIDI</button><button id="xstems" hidden>Einzelspuren</button></div><p class="muted" id="xmsg" role="status"></p></div>
+<div id="plugbox" hidden><h2>In der DAW</h2>
+<label class="sw"><input type="checkbox" id="pl_multi">Einzelausg&#228;nge: Kick, Snare, Hi-Hat, Toms, Becken, Ride und Percussion getrennt ausgeben</label>
+<label class="sw"><input type="checkbox" id="pl_out">Rhythmus als MIDI an die DAW senden</label>
+<label class="sw"><input type="checkbox" id="pl_keys">MIDI-Noten 12 bis 19 schalten Muster A bis H um</label>
+<p class="muted">Bei &#8222;DAW-Sync&#8220; laufen Start, Stopp und Tempo mit der DAW. MIDI-Noten vom E-Drum-Set oder aus der Spur spielen die Trommeln nach der &#252;blichen GM-Belegung. Oben im Fenster lassen sich MIDI und WAV direkt in eine Spur ziehen.</p></div>
+<div id="iobox"><h2>Anschl&#252;sse</h2><label class="f" id="devrow" hidden>Audio-Ausgang<select id="dev"><option value="">Standard</select></label>
+<div id="midibox" hidden><label class="sw"><input type="checkbox" id="midiin">E-Drums und MIDI-Pads empfangen</label><label class="f">MIDI senden an<select id="midiout"><option value="">aus</select></label><label class="sw"><input type="checkbox" id="intmute">Eigene Sounds stumm (nur MIDI senden)</label></div>
+<p class="muted">Tasten: Leertaste Start/Stopp, F Fill, Z Zur&#252;ck. Trommeln: A Kick, S Snare, D Hi-Hat, G offen, H J K L Toms, Q W Crash, E Ride, R China.</p>
+<details><summary>Herkunft der Sounds</summary><p class="muted">Rhythmen-Suche: Groove MIDI Dataset, Google LLC, CC BY 4.0. Metal-Kit: MuldjordKit von Lars Muldjord, Stereo-Fassung von FreePats, CC BY 4.0, geschnitten und im Pegel angepasst. Drum samples provided by DrumGizmo.org. Bei Ver&#246;ffentlichungen bitte so nennen. Modern Rock: DRSKit von Lars Muldjord, Bent Bisballe Nyeng und Jes Eiler, sfz-Fassung von kinwie, CC BY 4.0, gemischt und geschnitten. Vintage-Kit und Percussion: Virtuosity Drums (Versilian Studios, Karoryfer Samples), CC0. 80er Riesen-Kit, Jazz und Snare-Sammlung: Big Rusty Drums, Swirly Drums und Frankensnare (Karoryfer Samples), CC0. Studio: SM Drums (Scott McLean, Tod Stillwell, Suleiman Ali), gemeinfrei. Naked Rock und Snare Black Metal: Naked Drums von Wilkinson Audio, sfz-Fassung von kinwie, CC BY 4.0, gemischt und geschnitten. Jazz-Besen, Dreckiger Keller und Lo-Fi: Unruly Drums und Gogodze Phu Vol II (Karoryfer Samples), CC0. Clap: VCSL (Versilian Studios), CC0. Elektro, Analog tief und Techno: selbst erzeugt.</p></details></div>
+</div></section></main>
+<script src="boot.js"></script>
+<script src="styles.js"></script>
+<script src="index.js"></script>
+<script src="import.js"></script>
+<script src="app.js"></script>
+</body></html>

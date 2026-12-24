@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.22)
+set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
+set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "")
+project(DTMDrumcomputer VERSION 2.0.0 LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+if(NOT JUCE_DIR_LOCAL)
+    include(FetchContent)
+    FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 9.0.7 GIT_SHALLOW TRUE)
+    FetchContent_MakeAvailable(JUCE)
+else()
+    add_subdirectory(${JUCE_DIR_LOCAL} juce)
+endif()
+set(FORMATS VST3)
+if(APPLE)
+    list(APPEND FORMATS AU)
+endif()
+juce_add_plugin(DTMDrumcomputer
+    COMPANY_NAME "DTM" BUNDLE_ID de.dtm.drumcomputer.plugin
+    PLUGIN_MANUFACTURER_CODE Dtmm PLUGIN_CODE Dmdc
+    FORMATS ${FORMATS} PRODUCT_NAME "DTM Drumcomputer"
+    IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT TRUE
+    VST3_CATEGORIES Instrument Drum AU_MAIN_TYPE kAudioUnitType_MusicDevice
+    NEEDS_WEB_BROWSER TRUE NEEDS_WEBVIEW2 TRUE COPY_PLUGIN_AFTER_BUILD FALSE)
+juce_add_binary_data(DTMWeb SOURCES web/index.html web/app.js web/styles.js web/import.js web/fonts.css web/index.js default.json)
+target_sources(DTMDrumcomputer PRIVATE Source/Plugin.cpp Source/Editor.cpp)
+target_compile_definitions(DTMDrumcomputer PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_USE_MP3AUDIOFORMAT=0 JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1 JUCE_DISPLAY_SPLASH_SCREEN=0)
+if(APPLE)
+    juce_add_bundle_resources_directory(DTMDrumcomputer_VST3 kits)
+endif()
+target_link_libraries(DTMDrumcomputer PRIVATE DTMWeb juce::juce_audio_utils juce::juce_dsp juce::juce_gui_extra
+    PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags)
+option(DTM_TESTS "Test-Host mitbauen" OFF)
+if(DTM_TESTS)
+    target_compile_definitions(DTMDrumcomputer PUBLIC DTM_TESTS=1)
+    juce_add_gui_app(dtmhost PRODUCT_NAME dtmhost)
+    target_sources(dtmhost PRIVATE tests/host.cpp)
+    target_compile_definitions(dtmhost PRIVATE JUCE_PLUGINHOST_VST3=1 JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+    target_link_libraries(dtmhost PRIVATE juce::juce_audio_processors juce::juce_audio_formats juce::juce_gui_extra juce::juce_recommended_config_flags)
+endif()

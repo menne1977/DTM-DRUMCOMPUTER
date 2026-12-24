@@ -1,0 +1,20 @@
+Metal-Kit: MuldjordKit von Lars Muldjord, Stereo-Fassung von FreePats (roberto@zenvoid.org).
+Lizenz: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Geändert: geschnitten, Pegel angeglichen, umbenannt. "Drum samples provided by DrumGizmo.org"
+Vintage-Kit und Percussion: Virtuosity Drums (Versilian Studios / Karoryfer Samples), CC0 1.0. Geändert: Mikrofone gemischt, geschnitten.
+Modern Rock: DRSKit von Lars Muldjord, Bent Bisballe Nyeng und Jes Eiler (drsdrums.dk), sfz-Fassung von kinwie.
+Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ Geändert: Mikrofone gemischt, geschnitten.
+80er Riesen-Kit, Jazz & Percussion, Snares: Big Rusty Drums, Swirly Drums, Frankensnare (Karoryfer Samples), CC0 1.0.
+Clap: VCSL (Versilian Studios), CC0 1.0.
+Schrift: Saira Condensed, SIL Open Font License 1.1.
+
+Rhythmen-Suche (wird erst auf Wunsch heruntergeladen): Groove MIDI Dataset, Google LLC, CC BY 4.0
+https://magenta.withgoogle.com/datasets/groove
+
+Neu in Version 2.0:
+Studio: SM Drums von Scott McLean, Tod Stillwell und Suleiman Ali, gemeinfrei. https://github.com/sfzinstruments/SMDrums
+Naked Rock, Snare 13 Zoll Black Metal: Naked Drums von Wilkinson Audio, sfz-Fassung von kinwie, CC BY 4.0, gemischt und geschnitten. https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums
+Jazz-Besen, Dreckiger Keller, Snare 22 Zoll, Snare mit Besen: Unruly Drums (Karoryfer Samples), CC0
+Lo-Fi: Gogodze Phu Vol II (Karoryfer Samples), CC0
+Elektro, Analog tief, Techno: selbst erzeugt
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
