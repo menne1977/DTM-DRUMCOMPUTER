@@ -12,10 +12,10 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, name: Windows }
-          - { os: macos-15, name: Mac }
+          - { os: macos-15-intel, name: Mac }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: WebView2 holen
         if: runner.os == 'Windows'
         shell: pwsh
@@ -56,14 +56,10 @@ jobs:
       - name: Packen
         shell: bash
         run: cd paket && ${{ runner.os == 'Windows' && '7z a -tzip -mx1' || 'zip -qry' }} "../DTM-Drumcomputer-VST3-${{ matrix.name }}.zip" .
-      - uses: actions/upload-artifact@v4
-        with: { name: "DTM-Drumcomputer-VST3-${{ matrix.name }}", path: "DTM-Drumcomputer-VST3-${{ matrix.name }}.zip", compression-level: 0 }
-  release:
-    needs: bauen
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { merge-multiple: true }
-      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+      - name: Unter Releases ablegen
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
-          gh release create "v2.0.0-${{ github.run_number }}" *.zip --target "${{ github.sha }}" --title "DTM Drumcomputer 2.0.0 (Bau ${{ github.run_number }})" --notes "VST3 für Windows und Mac, dazu AU für Mac. Installation: siehe README."
+          T="v2.0.0-${{ github.run_number }}"
+          gh release create "$T" --target "${{ github.sha }}" --title "DTM Drumcomputer 2.0.0 (Bau ${{ github.run_number }})" --notes "VST3 für Windows und Mac, dazu AU für Mac. Installation: siehe README." || sleep 5
+          gh release upload "$T" "DTM-Drumcomputer-VST3-${{ matrix.name }}.zip" --clobber
