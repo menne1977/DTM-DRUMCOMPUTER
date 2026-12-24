@@ -1,3 +1,4 @@
+// DTM Drumcomputer, Copyright (C) 2026 menne1977. SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 // Muster, Song und Ablauf. Rechnet jeden Schritt aus der Position in Vierteln aus, damit Schleifen und Sprünge in der DAW stimmen.
 #include "Engine.h"

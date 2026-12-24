@@ -1,3 +1,4 @@
+// DTM Drumcomputer, Copyright (C) 2026 menne1977. SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 // Klangmaschine: Samples, Kanalzüge, Hall, Kompressor, Limiter. Klingt wie die Web-Fassung (web/app.js, class Engine).
 #include <juce_audio_formats/juce_audio_formats.h>

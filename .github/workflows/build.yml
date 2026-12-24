@@ -30,14 +30,14 @@ jobs:
           cmake --build build --config Release --target DTMDrumcomputer_VST3 -j 4
           P="build/DTMDrumcomputer_artefacts/Release/VST3/DTM Drumcomputer.vst3"
           mkdir -p "$P/Contents/Resources" && cp -r kits "$P/Contents/Resources/"
-          mkdir -p paket && cp -r "$P" LIZENZEN.txt README.md paket/
+          mkdir -p paket && cp -r "$P" LICENSE LIZENZEN.txt README.md paket/
       - name: Bauen (Mac)
         if: runner.os == 'macOS'
         run: |
           cmake -B build -G Xcode
           cmake --build build --config Release --target DTMDrumcomputer_VST3 DTMDrumcomputer_AU -j 4
           mkdir -p paket && A=build/DTMDrumcomputer_artefacts/Release
-          cp -R "$A/VST3/DTM Drumcomputer.vst3" "$A/AU/DTM Drumcomputer.component" LIZENZEN.txt README.md paket/
+          cp -R "$A/VST3/DTM Drumcomputer.vst3" "$A/AU/DTM Drumcomputer.component" LICENSE LIZENZEN.txt README.md paket/
           test -d "paket/DTM Drumcomputer.vst3/Contents/Resources/kits/metal"
           lipo -archs "paket/DTM Drumcomputer.vst3/Contents/MacOS/DTM Drumcomputer"
       - name: Prüfen mit pluginval

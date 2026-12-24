@@ -1,3 +1,4 @@
+// DTM Drumcomputer, Copyright (C) 2026 menne1977. SPDX-License-Identifier: AGPL-3.0-only
 // Kleiner Test-Host: lädt das fertige VST3 wie eine DAW und prüft es. Nur für die Entwicklung.
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_audio_formats/juce_audio_formats.h>

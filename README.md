@@ -24,4 +24,4 @@ CMake ab 3.22 und JUCE 9. `cmake -B build && cmake --build build --config Releas
 
 ## Herkunft und Lizenzen
 
-Klänge: siehe `LIZENZEN.txt`. Das Plugin benutzt [JUCE](https://juce.com) und Steinbergs VST3-SDK.
+Copyright (C) 2026 menne1977. Der Programmcode steht unter der GNU AGPLv3 (nur Version 3), siehe `LICENSE`. Die Klänge in `kits` haben eigene Lizenzen, siehe `LIZENZEN.txt`. Das Plugin benutzt [JUCE](https://juce.com) und Steinbergs VST3-SDK.

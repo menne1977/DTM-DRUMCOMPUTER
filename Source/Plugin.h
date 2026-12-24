@@ -1,3 +1,4 @@
+// DTM Drumcomputer, Copyright (C) 2026 menne1977. SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 #include "Seq.h"
 #include <juce_audio_processors/juce_audio_processors.h>
