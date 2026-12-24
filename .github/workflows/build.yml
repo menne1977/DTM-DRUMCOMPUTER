@@ -40,12 +40,19 @@ jobs:
           cp -R "$A/VST3/DTM Drumcomputer.vst3" "$A/AU/DTM Drumcomputer.component" LICENSE LIZENZEN.txt README.md paket/
           test -d "paket/DTM Drumcomputer.vst3/Contents/Resources/kits/metal"
           lipo -archs "paket/DTM Drumcomputer.vst3/Contents/MacOS/DTM Drumcomputer"
-      - name: Prüfen mit pluginval
+      - name: Prüfen mit pluginval (Windows)
+        if: runner.os == 'Windows'
         shell: bash
         run: |
-          curl -sSL -o pv.zip "https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_${{ runner.os == 'Windows' && 'Windows' || 'macOS' }}.zip" && unzip -q pv.zip
-          B=${{ runner.os == 'Windows' && './pluginval.exe' || './pluginval.app/Contents/MacOS/pluginval' }}
-          "$B" --strictness-level 5 --skip-gui-tests --validate-in-process --validate "paket/DTM Drumcomputer.vst3"
+          curl -sSL --retry 3 -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          7z x -y pv.zip > /dev/null
+          ./pluginval.exe --strictness-level 5 --skip-gui-tests --validate-in-process --validate "$(cygpath -w "$PWD/paket/DTM Drumcomputer.vst3")"
+      - name: Prüfen mit pluginval (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          curl -sSL --retry 3 -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pv.zip
+          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --skip-gui-tests --validate-in-process --validate "$PWD/paket/DTM Drumcomputer.vst3"
       - name: Packen
         shell: bash
         run: cd paket && ${{ runner.os == 'Windows' && '7z a -tzip -mx1' || 'zip -qry' }} "../DTM-Drumcomputer-VST3-${{ matrix.name }}.zip" .
